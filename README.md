@@ -22,15 +22,37 @@ A Flask web app that replaces the paper site confirmation timesheet on mining sh
 
 ```mermaid
 flowchart TD
-    A["📱 Worker form<br/>work order, op, hours, delays<br/>per-line DS/NS shift"] --> B["✅ Validation<br/>required fields, minute ranges,<br/>delay reason enforcement,<br/>pre-submit confirmation"]
-    R["👷 OPMS Roster API<br/>this week's rostered crew<br/>name + position dropdown"] --> A
-    B --> C["☁️ Azure Table Storage<br/>one entity per work line,<br/>atomic batch per submission"]
-    C --> D["📊 Planner portal<br/>cross-filtering dashboard,<br/>Role × Day pivot matrix,<br/>drill-through, delay register"]
-    S["📄 Shutdown schedule PDF<br/>(MS Project export)<br/>stored once per job in Blob"] --> D
-    D --> E["🔎 Data quality gates<br/>invalid work orders flagged red,<br/>fixed in-page and written back"]
-    E --> F["🗂️ Role mapping confirmation<br/>OPMS position → client position,<br/>choices persisted for next time"]
-    F --> G["📗 Client workbook generation<br/>openpyxl fills the Day sheets,<br/>formulas + cascading dropdowns preserved"]
-    G --> H["⬇️ Download<br/>ready to send to the client"]
+    A["Worker form<br/>work order, op, hours, delays<br/>per-line DS/NS shift"] --> B["Validation<br/>required fields, minute ranges,<br/>delay reason enforcement,<br/>pre-submit confirmation"]
+    R["OPMS Roster API<br/>this week's rostered crew<br/>name + position dropdown"] --> A
+    B --> C["Azure Table Storage<br/>one entity per work line,<br/>atomic batch per submission"]
+    C --> D["Planner portal<br/>cross-filtering dashboard,<br/>Role × Day pivot matrix,<br/>drill-through, delay register"]
+    S["Shutdown schedule PDF<br/>(MS Project export)<br/>stored once per job in Blob"] --> D
+    D --> E["Data quality gates<br/>invalid work orders flagged red,<br/>fixed in-page and written back"]
+    E --> F["Role mapping confirmation<br/>OPMS position → client position,<br/>choices persisted for next time"]
+    F --> G["Client workbook generation<br/>openpyxl fills the Day sheets,<br/>formulas + cascading dropdowns preserved"]
+    G --> H["Download<br/>ready to send to the client"]
+
+    classDef form fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
+    classDef source fill:#cffafe,stroke:#0891b2,color:#155e75
+    classDef check fill:#dcfce7,stroke:#16a34a,color:#14532d
+    classDef store fill:#e2e8f0,stroke:#475569,color:#1e293b
+    classDef dash fill:#ede9fe,stroke:#7c3aed,color:#4c1d95
+    classDef schedule fill:#ffedd5,stroke:#ea580c,color:#7c2d12
+    classDef quality fill:#fee2e2,stroke:#dc2626,color:#7f1d1d
+    classDef mapping fill:#fef9c3,stroke:#ca8a04,color:#713f12
+    classDef generate fill:#d1fae5,stroke:#059669,color:#064e3b
+    classDef download fill:#ccfbf1,stroke:#0d9488,color:#134e4a
+
+    class A form
+    class R source
+    class B check
+    class C store
+    class D dash
+    class S schedule
+    class E quality
+    class F mapping
+    class G generate
+    class H download
 ```
 
 ---
