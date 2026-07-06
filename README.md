@@ -6,19 +6,15 @@ A Flask web app that replaces the paper site confirmation timesheet on mining sh
 
 ## Screenshots
 
-> All data shown is synthetic demo data — names, hours and submissions are generated for display purposes.
+> All data shown is anonymised demonstration data — workers, roles, work orders and hours are synthetic.
 
-### Worker form (desktop)
+### Planner portal — submissions matrix, delay register, drill-through & role mapping
 
-![Worker form](docs/screenshots/worker-form.png)
+![Planner overview](docs/screenshots/demo-planner-overview.png)
 
-### Worker form (mobile — how workers actually use it)
+### Dashboard, data quality gates & worker form
 
-![Worker form mobile](docs/screenshots/worker-form-mobile.png)
-
-### Planner portal — submissions matrix + delay register
-
-![Planner portal](docs/screenshots/planner-portal.png)
+![Dashboard and worker form](docs/screenshots/demo-dashboard-and-form.png)
 
 ---
 
