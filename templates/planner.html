@@ -1,0 +1,2477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Site Confirmation — Planner</title>
+
+    <style>
+        :root {
+            --ink: #252423;
+            --sub: #605e5c;
+            --line: #edebe9;
+            --bg: #f5f6fa;
+            --accent: #0f6cbd;
+            --ds: #1fb5a8;   /* day shift: teal/cyan */
+            --ns: #8474d1;   /* night shift: purple */
+            --green: #107c10;
+            --red: #d13438;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            margin: 0;
+            padding: 32px;
+        }
+
+        .card {
+            max-width: 1040px;
+            margin: 0 auto 20px auto;
+            background: white;
+            padding: 26px 30px;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        h1 {
+            margin: 0 0 6px 0;
+            font-size: 24px;
+            font-weight: 600;
+        }
+
+        h2 {
+            margin: 0 0 14px 0;
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            margin: 0 0 20px 0;
+            color: var(--sub);
+            font-size: 14px;
+        }
+
+        .card-sub {
+            margin: -6px 0 16px 0;
+            color: var(--sub);
+            font-size: 13px;
+        }
+
+        .upload-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+
+        .card-head h2 {
+            margin: 0;
+        }
+
+        .mini-btn {
+            border: 1px solid var(--accent);
+            background: white;
+            color: var(--accent);
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: 600;
+            padding: 7px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .mini-btn:hover {
+            background: #f0f6fc;
+        }
+
+        .shift-badge {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 9px;
+            border-radius: 10px;
+        }
+
+        .shift-badge.ds { background: #d2f1ef; color: #0b6a64; }
+        .shift-badge.ns { background: #e4ddf6; color: #5b3fa8; }
+
+        input[type="file"] {
+            width: 100%;
+            padding: 11px;
+            border: 1px dashed #c8c6c4;
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            background: #faf9f8;
+        }
+
+        .file-label {
+            display: flex;
+            align-items: flex-end;
+            min-height: 18px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+            color: var(--sub);
+            margin-bottom: 6px;
+        }
+
+        .diff-neg { color: var(--green); }
+        .diff-pos { color: var(--red); font-weight: 600; }
+        .tag {
+            display: inline-block;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 10px;
+            background: #fde7e9;
+            color: var(--red);
+        }
+
+        .analyse-btn {
+            border: none;
+            background: var(--green);
+            color: white;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 600;
+            padding: 12px 26px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .analyse-btn:hover { filter: brightness(1.08); }
+
+        .analyse-btn:disabled {
+            background: #a19f9d;
+            cursor: not-allowed;
+        }
+
+        .analyse-btn.generate {
+            background: #0078d4;
+        }
+
+        .success {
+            background: #dff6dd;
+            color: #0e5c0e;
+        }
+
+        .hint {
+            margin-top: 16px;
+            background: #fff8d6;
+            padding: 13px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .error {
+            background: #fde7e9;
+            color: var(--red);
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+        }
+
+        .stat {
+            background: #faf9f8;
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 14px;
+            text-align: center;
+        }
+
+        .stat .value {
+            font-size: 26px;
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .stat .label {
+            margin-top: 3px;
+            font-size: 11.5px;
+            color: var(--sub);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .stat-grid.small {
+            margin-top: 12px;
+        }
+
+        .stat-grid.small .stat {
+            padding: 9px;
+        }
+
+        .stat-grid.small .value {
+            font-size: 19px;
+        }
+
+        .stat.ds .value { color: var(--ds); }
+        .stat.ns .value { color: var(--ns); }
+
+        .progress-wrap {
+            margin: 16px 0 4px 0;
+        }
+
+        .progress-track {
+            background: #edebe9;
+            border-radius: 10px;
+            height: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #118dff, #0f6cbd);
+            border-radius: 10px;
+            min-width: 3px;
+            transition: width 0.4s;
+        }
+
+        .progress-note {
+            font-size: 13px;
+            color: var(--sub);
+            margin-top: 6px;
+        }
+
+        /* ---- filter chips (Power BI style cross-filtering) ---- */
+        .chip-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin: 14px 0 2px 0;
+        }
+
+        .chip-bar .chip-label {
+            font-size: 12px;
+            color: var(--sub);
+            font-weight: 600;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #e3f0ff;
+            color: #0f5cad;
+            border: 1px solid #b3d4f5;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            cursor: pointer;
+        }
+
+        .chip:hover { background: #d0e5fb; }
+
+        .chip .x {
+            font-weight: 700;
+        }
+
+        .chip.clear-all {
+            background: white;
+            color: var(--sub);
+            border-color: #c8c6c4;
+        }
+
+        .interact-note {
+            font-size: 12px;
+            color: var(--sub);
+            margin: 0 0 12px 0;
+        }
+
+        .mini-title {
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--sub);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin-bottom: 8px;
+        }
+
+        td.pending {
+            color: #9a6a00;
+        }
+
+        .schedule-chip {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: #eaf6ea;
+            border: 1px solid #b7dfb9;
+            border-radius: 8px;
+            padding: 11px 12px;
+        }
+
+        .schedule-chip .chip-file {
+            font-size: 13.5px;
+            font-weight: 600;
+            color: #0e5c0e;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .chip-remove {
+            border: 1px solid #c8c6c4;
+            background: white;
+            color: var(--sub);
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .chip-remove:hover {
+            border-color: var(--red);
+            color: var(--red);
+        }
+
+        .wo-bad {
+            display: inline-block;
+            background: #fde7e9;
+            color: var(--red);
+            font-weight: 600;
+            padding: 2px 8px;
+            border-radius: 6px;
+        }
+
+        /* ---- submissions pivot matrix ---- */
+        .matrix-wrap {
+            border: 1px solid var(--line);
+            border-radius: 10px;
+            overflow-x: auto;
+        }
+
+        .matrix {
+            border-collapse: separate;
+            border-spacing: 0;
+            width: 100%;
+            font-size: 14px;
+        }
+
+        .matrix thead th {
+            background: #f7f9fc;
+            border-bottom: 1px solid var(--line);
+            padding: 11px 16px;
+            text-transform: none;
+            letter-spacing: 0;
+            font-size: 13px;
+            color: var(--ink);
+        }
+
+        .matrix th.mx-day {
+            text-align: right;
+            cursor: pointer;
+        }
+
+        .matrix th.mx-day .mx-dow {
+            display: block;
+            font-size: 10.5px;
+            font-weight: 400;
+            color: var(--sub);
+        }
+
+        .matrix th.mx-day:hover,
+        .matrix td.mx-role:hover {
+            color: var(--accent);
+        }
+
+        .matrix th.mx-day:hover .mx-dow { color: var(--accent); }
+
+        .matrix tbody td {
+            padding: 9px 16px;
+            border-bottom: 1px solid #f3f2f1;
+        }
+
+        .matrix tbody tr:last-child td { border-bottom: none; }
+
+        .matrix td.mx-role {
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .matrix td.mx-role .dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 9px;
+            vertical-align: 0;
+        }
+
+        .matrix td.mx-cell {
+            text-align: right;
+            cursor: pointer;
+        }
+
+        .mx-pills {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(54px, 1fr));
+            gap: 4px;
+            justify-items: stretch;
+        }
+
+        .mx-slot-empty {
+            display: inline-block;
+            min-width: 54px;
+        }
+
+        .mx-pill {
+            display: inline-block;
+            min-width: 54px;
+            text-align: right;
+            padding: 3px 10px;
+            border-radius: 7px;
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .mx-pill.mx-ds { background: #d2f1ef; color: #0b6a64; }
+        .mx-pill.mx-ns { background: #e4ddf6; color: #5b3fa8; }
+
+        .matrix td.mx-cell:hover .mx-pill {
+            outline: 2px solid var(--accent);
+            outline-offset: -1px;
+        }
+
+        .mx-legend {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            font-size: 12.5px;
+            color: var(--sub);
+            margin-bottom: 10px;
+        }
+
+        .mx-legend .mx-pill {
+            min-width: 0;
+            padding: 2px 10px;
+        }
+
+        .matrix td.mx-empty {
+            color: #c8c6c4;
+            cursor: default;
+        }
+
+        .matrix .mx-total {
+            font-weight: 700;
+            text-align: right;
+            background: #faf9f8;
+            border-left: 1px solid var(--line);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .matrix thead th.mx-total { background: #f1f4f9; }
+
+        .matrix tfoot td {
+            padding: 11px 16px;
+            background: #f7f9fc;
+            border-top: 1px solid var(--line);
+            border-bottom: none;
+            font-weight: 700;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .matrix tfoot td:first-child { text-align: left; }
+
+        /* ---- legend ---- */
+        .legend {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            font-size: 13px;
+            color: var(--sub);
+            margin-bottom: 12px;
+        }
+
+        .legend .leg-item {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 10px;
+            border-radius: 14px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .legend .leg-item:hover { background: #f3f2f1; }
+
+        .legend .leg-item.active {
+            border-color: var(--accent);
+            background: #e3f0ff;
+            color: #0f5cad;
+            font-weight: 600;
+        }
+
+        .legend .dot {
+            display: inline-block;
+            width: 11px;
+            height: 11px;
+            border-radius: 3px;
+            margin-right: 6px;
+        }
+
+        .legend .dot.ds { background: var(--ds); }
+        .legend .dot.ns { background: var(--ns); }
+
+        /* ---- column chart ---- */
+        .cols {
+            display: flex;
+            align-items: flex-end;
+            gap: 10px;
+            padding-top: 6px;
+        }
+
+        .colwrap {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-width: 0;
+            cursor: pointer;
+        }
+
+        .colwrap.dim { opacity: 0.3; }
+
+        .colwrap:hover .colbar { filter: brightness(1.1); }
+
+        .coltotal {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--ink);
+            margin-bottom: 4px;
+        }
+
+        .colbar {
+            width: 100%;
+            max-width: 60px;
+            height: 150px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+
+        .colbar .seg {
+            width: 100%;
+        }
+
+        .colbar .seg:first-child {
+            border-radius: 4px 4px 0 0;
+        }
+
+        .seg.ds { background: var(--ds); }
+        .seg.ns { background: var(--ns); }
+
+        .collabel {
+            font-size: 11px;
+            color: var(--sub);
+            margin-top: 6px;
+            white-space: nowrap;
+        }
+
+        .colwrap.selected .collabel {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* ---- horizontal bars ---- */
+        .hbar-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 7px;
+            font-size: 13px;
+            cursor: pointer;
+            border-radius: 6px;
+            padding: 2px 4px;
+        }
+
+        .hbar-row:hover { background: #f3f2f1; }
+
+        .hbar-row.dim { opacity: 0.3; }
+
+        .hbar-row.selected {
+            background: #e3f0ff;
+        }
+
+        .hbar-row.selected .hbar-label {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .hbar-label {
+            flex: 0 0 42%;
+            text-align: right;
+            color: #3b3a39;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .hbar-track {
+            flex: 1;
+            background: #f3f2f1;
+            border-radius: 4px;
+            height: 17px;
+        }
+
+        .hbar-fill {
+            height: 100%;
+            border-radius: 4px;
+            min-width: 2px;
+        }
+
+        .hbar-val {
+            flex: 0 0 56px;
+            font-weight: 600;
+            color: var(--ink);
+            text-align: right;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+
+        th {
+            text-align: left;
+            font-size: 11.5px;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            color: var(--sub);
+            padding: 8px 10px;
+            border-bottom: 2px solid #d2d0ce;
+        }
+
+        td {
+            padding: 7px 10px;
+            border-bottom: 1px solid #f3f2f1;
+        }
+
+        td.num, th.num {
+            text-align: right;
+        }
+
+        tr.row-click { cursor: pointer; }
+        tr.row-click:hover td { background: #faf9f8; }
+        tr.row-selected td { background: #e3f0ff; }
+        tr.row-dim { opacity: 0.4; }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 26px;
+        }
+
+        .issue-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .issue-list li {
+            background: #fde7e9;
+            color: #8a1c1f;
+            border-radius: 6px;
+            padding: 9px 13px;
+            margin-bottom: 7px;
+            font-size: 13.5px;
+        }
+
+        .ok-box {
+            background: #dff6dd;
+            color: #0e5c0e;
+            border-radius: 6px;
+            padding: 13px;
+            font-size: 14px;
+        }
+
+        .table-scroll {
+            overflow-x: auto;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 100;
+        }
+
+        .modal-box {
+            background: white;
+            border-radius: 10px;
+            padding: 24px;
+            width: 100%;
+            max-width: 920px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+        }
+
+        .map-names {
+            font-size: 12.5px;
+            color: var(--sub);
+            max-width: 220px;
+        }
+
+        .map-role-dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 8px;
+            vertical-align: 0;
+        }
+
+        .wc-badge {
+            display: inline-block;
+            background: #e3f0ff;
+            color: #0f5cad;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 3px 9px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .modal-box h2 {
+            border-left: 4px solid var(--accent);
+            padding-left: 10px;
+        }
+
+        .modal-box h2 {
+            margin: 0 0 6px 0;
+            font-size: 18px;
+        }
+
+        .modal-sub {
+            margin: 0 0 14px 0;
+            color: var(--sub);
+            font-size: 14px;
+        }
+
+        .map-scroll {
+            max-height: 50vh;
+            overflow-y: auto;
+            margin-bottom: 18px;
+        }
+
+        .map-scroll select {
+            width: 100%;
+            padding: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            border: 1px solid #c8c6c4;
+            border-radius: 6px;
+        }
+
+        tr.map-unmatched td {
+            background: #fde7e9;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            border: none;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 600;
+            padding: 13px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .btn-back {
+            background: #edebe9;
+            color: var(--ink);
+        }
+
+        .btn-confirm {
+            background: var(--green);
+            color: white;
+        }
+
+        @media (max-width: 700px) {
+            body { padding: 12px; }
+            .card { padding: 18px; }
+            .two-col { grid-template-columns: 1fr; }
+            .upload-grid { grid-template-columns: 1fr; }
+            .collabel { font-size: 9px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="card">
+    <h1>Site Confirmation — Planner</h1>
+    <p class="subtitle">Upload the Time Confirmation Workbook (SFT…xlsx) to see the report.
+        The shutdown schedule PDF only needs uploading once per job — it is remembered and used for the Planned vs Actual comparison.</p>
+
+    <div class="upload-grid">
+        <div>
+            <label class="file-label">Workbook (.xlsx) *</label>
+            <input type="file" id="fileInput" accept=".xlsx,.xlsm">
+        </div>
+        <div>
+            <label class="file-label">Schedule PDF (once per job — remembered)</label>
+            <input type="file" id="scheduleInput" accept=".pdf">
+            <div class="schedule-chip" id="scheduleChip" style="display:none;">
+                <span class="chip-file" id="scheduleChipName">📄</span>
+                <button type="button" class="chip-remove" onclick="removeSchedule()" title="Remove so a new schedule can be uploaded">✕ Remove</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="button-row">
+        <button type="button" class="analyse-btn" id="analyseBtn" onclick="analyse()">Upload &amp; Analyse</button>
+        <button type="button" class="analyse-btn generate" id="generateBtn" onclick="generateWorkbook()">Generate Client Workbook</button>
+    </div>
+
+    <div id="messageBox" class="hint" style="display:none;"></div>
+</div>
+
+<div class="card">
+    <div class="card-head">
+        <h2 id="subsTitle">Form Submissions</h2>
+        <div style="display:flex; gap:8px;">
+            <button type="button" class="mini-btn" id="subsBackBtn" style="display:none;" onclick="subsBack()">← Back to summary</button>
+            <button type="button" class="mini-btn" onclick="loadSubmissions()">Refresh</button>
+        </div>
+    </div>
+    <p class="card-sub" id="subsSub">Loading…</p>
+
+    <div class="hint error" id="subsWoWarn" style="display:none; margin:0 0 14px 0;"></div>
+
+    <div id="subsSummary" style="display:none;">
+        <p class="interact-note">Hours by role and day. Click a day, a role or any cell to drill through to the individual submitted lines.</p>
+        <div class="mx-legend">
+            <span><span class="mx-pill mx-ds">12</span> Day Shift hrs</span>
+            <span><span class="mx-pill mx-ns">8</span> Night Shift hrs</span>
+        </div>
+        <div class="matrix-wrap">
+            <table class="matrix" id="subsMatrix"></table>
+        </div>
+    </div>
+
+    <div class="table-scroll" id="subsWrap" style="display:none;">
+        <table>
+            <thead>
+            <tr>
+                <th>Date</th><th>Name</th><th>Role</th><th>Shift</th>
+                <th>Work Order</th><th>OP</th><th>Description</th>
+                <th class="num">Hours</th><th class="num">Delay</th><th>Delay Reason</th>
+            </tr>
+            </thead>
+            <tbody id="subsRows"></tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card" id="delayCard" style="display:none;">
+    <h2>Delays</h2>
+    <p class="card-sub" id="delaySub"></p>
+    <div class="table-scroll">
+        <table>
+            <thead>
+            <tr>
+                <th>Date</th><th>Name</th><th>Role</th><th>Shift</th>
+                <th>Work Order</th><th class="num">Worked (Hrs)</th>
+                <th class="num">Delay (Hrs)</th><th>Reason</th>
+            </tr>
+            </thead>
+            <tbody id="delayRows"></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="mapModal" class="modal-overlay" style="display:none;">
+    <div class="modal-box">
+        <h2>Confirm role mapping</h2>
+        <p class="modal-sub" id="mapSub">Every OPMS role in the form data must map to a position in this workbook's Work Codes —
+            this mapping drives both the report and the generated Excel. Adjust anything that's wrong, then confirm.</p>
+        <div class="map-scroll">
+            <table>
+                <thead>
+                <tr>
+                    <th>Workers (from form)</th>
+                    <th>OPMS Position</th>
+                    <th class="num">Lines</th>
+                    <th style="width:34%">Client Position (Excel Column A)</th>
+                    <th>Work Centre</th>
+                </tr>
+                </thead>
+                <tbody id="mapRows"></tbody>
+            </table>
+        </div>
+        <div class="modal-buttons">
+            <button type="button" class="btn-back" onclick="closeMapModal()">Cancel</button>
+            <button type="button" class="btn-confirm" id="btnMapConfirm" onclick="onMapConfirm()">Confirm</button>
+        </div>
+    </div>
+</div>
+
+<div id="fixWoModal" class="modal-overlay" style="display:none;">
+    <div class="modal-box">
+        <h2>Fix work-order numbers</h2>
+        <p class="modal-sub">These lines use work orders the schedule doesn't know. Pick the correct
+            work order for each (the change is saved back to the submission), or leave as is.</p>
+        <div class="map-scroll">
+            <table>
+                <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Worker</th>
+                    <th>Typed WO</th>
+                    <th class="num">Hrs</th>
+                    <th style="width:45%">Correct Work Order</th>
+                </tr>
+                </thead>
+                <tbody id="fixWoRows"></tbody>
+            </table>
+        </div>
+        <div class="modal-buttons">
+            <button type="button" class="btn-back" onclick="closeFixWoModal()">Cancel</button>
+            <button type="button" class="btn-confirm" onclick="confirmFixWo()">Save Corrections</button>
+        </div>
+    </div>
+</div>
+
+<div id="results" style="display:none;">
+    <div class="card">
+        <h2 id="reportTitle">Report</h2>
+        <p class="card-sub" id="reportSub"></p>
+
+        <div class="stat-grid" id="planStats" style="display:none;">
+            <div class="stat"><div class="value" id="stPlanned">0</div><div class="label">Planned Hrs</div></div>
+            <div class="stat"><div class="value" id="stActual">0</div><div class="label">Recorded Hrs</div></div>
+            <div class="stat"><div class="value" id="stProgress">0%</div><div class="label">Recorded / Planned</div></div>
+            <div class="stat"><div class="value" id="stPlanWos">0</div><div class="label">WOs In Plan</div></div>
+        </div>
+
+        <div class="progress-wrap" id="progressWrap" style="display:none;">
+            <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+            <div class="progress-note" id="progressNote"></div>
+        </div>
+
+        <div class="stat-grid small">
+            <div class="stat" id="statTotal"><div class="value" id="stTotalHours">0</div><div class="label">Recorded Hrs</div></div>
+            <div class="stat ds"><div class="value" id="stDsHours">0</div><div class="label">Day Shift Hrs</div></div>
+            <div class="stat ns"><div class="value" id="stNsHours">0</div><div class="label">Night Shift Hrs</div></div>
+            <div class="stat"><div class="value" id="stLines">0</div><div class="label">Lines</div></div>
+            <div class="stat"><div class="value" id="stDays">0</div><div class="label">Days With Data</div></div>
+        </div>
+
+        <div class="chip-bar" id="chipBar" style="display:none;"></div>
+
+        <div class="hint" id="emptyWbNote" style="display:none;"></div>
+    </div>
+
+    <div class="card">
+        <h2>Hours per Day</h2>
+        <p class="interact-note">Click a bar, a day, a work centre, a role or a work-order row to cross-filter everything — click again to clear.</p>
+        <div class="legend" id="shiftLegend">
+            <span class="leg-item" data-shift="DS"><span class="dot ds"></span>Day Shift</span>
+            <span class="leg-item" data-shift="NS"><span class="dot ns"></span>Night Shift</span>
+        </div>
+        <div class="cols" id="dayChart"></div>
+        <div class="table-scroll" style="margin-top:20px;">
+            <table>
+                <thead>
+                <tr>
+                    <th>Sheet</th><th>Date</th>
+                    <th class="num">Lines</th><th class="num">Hours</th>
+                    <th class="num">DS Hrs</th><th class="num">NS Hrs</th>
+                    <th class="num">People</th><th class="num">Work Orders</th>
+                </tr>
+                </thead>
+                <tbody id="dayRows"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="two-col">
+            <div>
+                <h2>Hours by Work Centre</h2>
+                <div id="wcChart"></div>
+            </div>
+            <div>
+                <h2>Hours by Role</h2>
+                <div id="roleChart"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card" id="planCard" style="display:none;">
+        <h2>Planned vs Actual by Work Order</h2>
+        <p class="card-sub">Recorded = hours already in the workbook. Form Pending = hours submitted through the online form
+            but not generated into the workbook yet (they move into Recorded after Generate).
+            Diff = (Recorded + Form Pending) − Planned; green negative = hours still to come; red positive = over plan;
+            <span class="tag">not in plan</span> = work order the schedule doesn't include.
+            Click a row to filter the charts above by that work order.</p>
+        <div class="table-scroll">
+            <table>
+                <thead>
+                <tr>
+                    <th>Order No.</th>
+                    <th>Name</th>
+                    <th class="num">Duration (Hrs)</th>
+                    <th class="num">Recorded (Hrs)</th>
+                    <th class="num">Form Pending (Hrs)</th>
+                    <th class="num">Diff (Hrs)</th>
+                    <th></th>
+                </tr>
+                </thead>
+                <tbody id="planRows"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card" id="topWoCard">
+        <h2>Top Work Orders by Recorded Hours</h2>
+        <div id="woChart"></div>
+    </div>
+
+    <div class="card">
+        <h2 id="issuesTitle">Data Checks</h2>
+        <div id="issuesBox"></div>
+    </div>
+</div>
+
+<script>
+    function showMessage(message, type) {
+        const box = document.getElementById("messageBox");
+        box.style.display = "block";
+        box.textContent = message;
+        box.className = "hint" + (type === "error" ? " error" : "");
+    }
+
+    function hideMessage() {
+        document.getElementById("messageBox").style.display = "none";
+    }
+
+    function fillTable(tbodyId, rows, buildCells) {
+        const tbody = document.getElementById(tbodyId);
+        tbody.innerHTML = "";
+        rows.forEach(r => {
+            const tr = document.createElement("tr");
+            buildCells(r).forEach(([text, isNum]) => {
+                const td = document.createElement("td");
+                td.textContent = text;
+                if (isNum) td.className = "num";
+                tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+        });
+    }
+
+    /* ================= Form submissions table ================= */
+
+    let subsData = null;
+    let subsDrill = null;  // null = pivot matrix; {date, role} (either nullable) = drill-through
+
+    const r2s = x => Math.round(x * 100) / 100;
+
+    function renderSubmissions(data) {
+        subsData = data;
+        subsDrill = null;
+        renderSubsView();
+        renderDelays(data);
+    }
+
+    function renderDelays(data) {
+        const card = document.getElementById("delayCard");
+        const rows = (data && data.rows ? data.rows : []).filter(r => r.delay_hours > 0);
+        if (!rows.length) {
+            card.style.display = "none";
+            return;
+        }
+
+        rows.sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name));
+        const total = r2s(rows.reduce((a, r) => a + r.delay_hours, 0));
+
+        // top reasons for the summary line
+        const byReason = {};
+        rows.forEach(r => {
+            const key = r.delay_reason || "(no reason given)";
+            byReason[key] = r2s((byReason[key] || 0) + r.delay_hours);
+        });
+        const top = Object.entries(byReason).sort((a, b) => b[1] - a[1]).slice(0, 3)
+            .map(([reason, hrs]) => `${reason} ${hrs}h`).join(" · ");
+
+        document.getElementById("delaySub").textContent =
+            `${rows.length} line(s) · ${total} delay hrs — top reasons: ${top}`;
+
+        const tbody = document.getElementById("delayRows");
+        tbody.innerHTML = "";
+        rows.forEach(r => {
+            const tr = document.createElement("tr");
+
+            [[r.date], [r.name], [r.role]].forEach(([text]) => {
+                const td = document.createElement("td");
+                td.textContent = text;
+                tr.appendChild(td);
+            });
+
+            const shiftTd = document.createElement("td");
+            const badge = document.createElement("span");
+            badge.className = "shift-badge " + (r.shift === "NS" ? "ns" : "ds");
+            badge.textContent = r.shift || "DS";
+            shiftTd.appendChild(badge);
+            tr.appendChild(shiftTd);
+
+            [[r.wo, false], [r.hours, true]].forEach(([text, isNum]) => {
+                const td = document.createElement("td");
+                td.textContent = text;
+                if (isNum) td.className = "num";
+                tr.appendChild(td);
+            });
+
+            const delayTd = document.createElement("td");
+            delayTd.className = "num diff-pos";
+            delayTd.textContent = r.delay_hours;
+            tr.appendChild(delayTd);
+
+            const reasonTd = document.createElement("td");
+            reasonTd.textContent = r.delay_reason;
+            tr.appendChild(reasonTd);
+
+            tbody.appendChild(tr);
+        });
+
+        card.style.display = "block";
+    }
+
+    function subsBack() {
+        subsDrill = null;
+        renderSubsView();
+    }
+
+    function subsDrillTo(date, role) {
+        subsDrill = { date, role };
+        renderSubsView();
+    }
+
+    // WOs the schedule knows about — null until a workbook+schedule is uploaded.
+    function planWoSet() {
+        if (!S || !S.plan) return null;
+        return new Set(S.plan.comparison.filter(c => c.in_plan).map(c => String(c.wo)));
+    }
+
+    function renderWoWarning(data) {
+        const warn = document.getElementById("subsWoWarn");
+        const woSet = planWoSet();
+        if (!woSet || !data || !data.count) {
+            warn.style.display = "none";
+            return;
+        }
+
+        const bad = {};  // wo -> {count, names:Set}
+        data.rows.forEach(r => {
+            if (!r.wo || woSet.has(String(r.wo))) return;
+            if (!bad[r.wo]) bad[r.wo] = { count: 0, names: new Set() };
+            bad[r.wo].count += 1;
+            bad[r.wo].names.add(r.name);
+        });
+
+        const wos = Object.keys(bad);
+        if (!wos.length) {
+            warn.style.display = "none";
+            return;
+        }
+
+        const parts = wos.map(wo =>
+            `${wo} (${bad[wo].count} line(s) — ${[...bad[wo].names].join(", ")})`);
+        warn.innerHTML = "";
+        warn.appendChild(document.createTextNode(
+            `⚠ Work-order numbers not in the schedule — check for typos before generating: ` +
+            parts.join(" · ") + " "));
+        const fixBtn = document.createElement("button");
+        fixBtn.type = "button";
+        fixBtn.className = "mini-btn";
+        fixBtn.style.borderColor = "var(--red)";
+        fixBtn.style.color = "var(--red)";
+        fixBtn.textContent = "Fix work orders…";
+        fixBtn.onclick = openFixWoModal;
+        warn.appendChild(fixBtn);
+        warn.style.display = "block";
+    }
+
+    function openFixWoModal() {
+        const woSet = planWoSet();
+        if (!woSet || !subsData) return;
+
+        const badRows = subsData.rows.filter(r => r.wo && !woSet.has(String(r.wo)));
+        // schedule WOs for the dropdown, with their names
+        const options = S.plan.comparison.filter(c => c.in_plan)
+            .map(c => ({ wo: String(c.wo), name: c.name }));
+
+        const tbody = document.getElementById("fixWoRows");
+        tbody.innerHTML = "";
+        badRows.forEach(r => {
+            const tr = document.createElement("tr");
+
+            [[r.date], [r.name]].forEach(([text]) => {
+                const td = document.createElement("td");
+                td.textContent = text;
+                tr.appendChild(td);
+            });
+
+            const woTd = document.createElement("td");
+            const badge = document.createElement("span");
+            badge.className = "wo-bad";
+            badge.textContent = r.wo;
+            woTd.appendChild(badge);
+            tr.appendChild(woTd);
+
+            const hrsTd = document.createElement("td");
+            hrsTd.className = "num";
+            hrsTd.textContent = r.hours;
+            tr.appendChild(hrsTd);
+
+            const selTd = document.createElement("td");
+            const sel = document.createElement("select");
+            sel.dataset.pk = r.pk;
+            sel.dataset.rk = r.rk;
+            const keep = document.createElement("option");
+            keep.value = "";
+            keep.textContent = "(leave as is)";
+            sel.appendChild(keep);
+            options.forEach(o => {
+                const opt = document.createElement("option");
+                opt.value = o.wo;
+                opt.textContent = o.name ? `${o.wo} — ${o.name}` : o.wo;
+                sel.appendChild(opt);
+            });
+            selTd.appendChild(sel);
+            tr.appendChild(selTd);
+
+            tbody.appendChild(tr);
+        });
+
+        document.getElementById("fixWoModal").style.display = "flex";
+    }
+
+    function closeFixWoModal() {
+        document.getElementById("fixWoModal").style.display = "none";
+    }
+
+    async function confirmFixWo() {
+        const fixes = [];
+        document.querySelectorAll("#fixWoRows select").forEach(sel => {
+            if (sel.value) fixes.push({ pk: sel.dataset.pk, rk: sel.dataset.rk, wo: sel.value });
+        });
+        closeFixWoModal();
+        if (!fixes.length) return;
+
+        showMessage("Saving work-order corrections…");
+        try {
+            const res = await fetch("/api/planner/fix-wo", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ fixes }),
+            });
+            const result = await res.json();
+            if (!res.ok) throw new Error(result.error || "Could not save the corrections.");
+            showMessage(`${result.fixed} work-order number(s) corrected.`, "success");
+            await loadSubmissions();  // re-render: warning recalculates, report refreshes
+        } catch (err) {
+            showMessage(err.message, "error");
+        }
+    }
+
+    function renderSubsMatrix(data) {
+        const dates = [...new Set(data.rows.map(r => r.date))].sort();
+
+        const cell = {};        // role -> date -> {ds, ns}
+        const roleTotal = {};
+        const dateTotal = {};
+        data.rows.forEach(r => {
+            if (!cell[r.role]) cell[r.role] = {};
+            if (!cell[r.role][r.date]) cell[r.role][r.date] = { ds: 0, ns: 0 };
+            const shiftKey = r.shift === "NS" ? "ns" : "ds";
+            cell[r.role][r.date][shiftKey] = r2s(cell[r.role][r.date][shiftKey] + r.hours);
+            roleTotal[r.role] = r2s((roleTotal[r.role] || 0) + r.hours);
+            dateTotal[r.date] = r2s((dateTotal[r.date] || 0) + r.hours);
+        });
+        const roles = Object.keys(roleTotal).sort((a, b) => roleTotal[b] - roleTotal[a]);
+
+        const table = document.getElementById("subsMatrix");
+        table.innerHTML = "";
+
+        const thead = document.createElement("thead");
+        const hr = document.createElement("tr");
+        const corner = document.createElement("th");
+        corner.textContent = "Role";
+        hr.appendChild(corner);
+        dates.forEach(d => {
+            const th = document.createElement("th");
+            th.className = "mx-day";
+            const dt = /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + "T00:00:00") : null;
+            if (dt && !isNaN(dt)) {
+                th.textContent = dt.toLocaleDateString("en-AU", { day: "2-digit", month: "short" });
+                const dow = document.createElement("span");
+                dow.className = "mx-dow";
+                dow.textContent = dt.toLocaleDateString("en-AU", { weekday: "long" });
+                th.appendChild(dow);
+            } else {
+                th.textContent = d;
+            }
+            th.title = "Show every line submitted on " + d;
+            th.onclick = () => subsDrillTo(d, null);
+            hr.appendChild(th);
+        });
+        const thTotal = document.createElement("th");
+        thTotal.className = "mx-total";
+        thTotal.textContent = "Total";
+        hr.appendChild(thTotal);
+        thead.appendChild(hr);
+        table.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+        roles.forEach((role, roleIdx) => {
+            const tr = document.createElement("tr");
+
+            const roleTd = document.createElement("td");
+            roleTd.className = "mx-role";
+            const dot = document.createElement("span");
+            dot.className = "dot";
+            dot.style.background = PALETTE[roleIdx % PALETTE.length];
+            roleTd.appendChild(dot);
+            roleTd.appendChild(document.createTextNode(role));
+            roleTd.title = "Show every line for " + role;
+            roleTd.onclick = () => subsDrillTo(null, role);
+            tr.appendChild(roleTd);
+
+            dates.forEach(d => {
+                const td = document.createElement("td");
+                const v = cell[role][d];
+                if (v && (v.ds > 0 || v.ns > 0)) {
+                    td.className = "mx-cell";
+                    const box = document.createElement("div");
+                    box.className = "mx-pills";
+                    // Fixed slots: DS always left, NS always right, so the
+                    // sub-columns line up all the way down the matrix.
+                    const dsSlot = document.createElement("span");
+                    if (v.ds > 0) {
+                        dsSlot.className = "mx-pill mx-ds";
+                        dsSlot.textContent = v.ds;
+                    } else {
+                        dsSlot.className = "mx-slot-empty";
+                    }
+                    box.appendChild(dsSlot);
+
+                    const nsSlot = document.createElement("span");
+                    if (v.ns > 0) {
+                        nsSlot.className = "mx-pill mx-ns";
+                        nsSlot.textContent = v.ns;
+                    } else {
+                        nsSlot.className = "mx-slot-empty";
+                    }
+                    box.appendChild(nsSlot);
+                    td.appendChild(box);
+                    td.title = `${role} on ${d} — DS ${v.ds}h / NS ${v.ns}h`;
+                    td.onclick = () => subsDrillTo(d, role);
+                } else {
+                    td.className = "mx-cell mx-empty";
+                    td.textContent = "—";
+                }
+                tr.appendChild(td);
+            });
+
+            const totTd = document.createElement("td");
+            totTd.className = "mx-total";
+            totTd.textContent = roleTotal[role];
+            tr.appendChild(totTd);
+
+            tbody.appendChild(tr);
+        });
+        table.appendChild(tbody);
+
+        const tfoot = document.createElement("tfoot");
+        const fr = document.createElement("tr");
+        fr.className = "mx-foot";
+        const fLabel = document.createElement("td");
+        fLabel.textContent = "Total";
+        fr.appendChild(fLabel);
+        dates.forEach(d => {
+            const td = document.createElement("td");
+            td.className = "mx-total";
+            td.textContent = dateTotal[d] || 0;
+            fr.appendChild(td);
+        });
+        const fTotal = document.createElement("td");
+        fTotal.className = "mx-total";
+        fTotal.textContent = data.total_hours;
+        fr.appendChild(fTotal);
+        tfoot.appendChild(fr);
+        table.appendChild(tfoot);
+    }
+
+    function renderSubsView() {
+        const data = subsData;
+        const sub = document.getElementById("subsSub");
+        const title = document.getElementById("subsTitle");
+        const summary = document.getElementById("subsSummary");
+        const wrap = document.getElementById("subsWrap");
+        const backBtn = document.getElementById("subsBackBtn");
+
+        if (!data || !data.count) {
+            title.textContent = "Form Submissions";
+            sub.textContent = "No form submissions yet — this table fills up as workers submit the online form.";
+            summary.style.display = "none";
+            wrap.style.display = "none";
+            backBtn.style.display = "none";
+            document.getElementById("subsWoWarn").style.display = "none";
+            return;
+        }
+
+        renderWoWarning(data);
+
+        if (subsDrill === null) {
+            // Pivot matrix: roles x days, totals on both edges.
+            title.textContent = "Form Submissions";
+            backBtn.style.display = "none";
+            wrap.style.display = "none";
+
+            sub.textContent = `${data.count} line(s) · ${data.total_hours} hrs` +
+                (data.total_delay_hours ? ` · ${data.total_delay_hours} delay hrs` : "") +
+                ` — this is the data "Generate Client Workbook" fills into the workbook.`;
+
+            renderSubsMatrix(data);
+            summary.style.display = "block";
+            return;
+        }
+
+        // Drill-through view: every line for the clicked day / role / cell.
+        const rows = data.rows.filter(r =>
+            (!subsDrill.date || r.date === subsDrill.date) &&
+            (!subsDrill.role || r.role === subsDrill.role));
+        const hrs = r2s(rows.reduce((a, r) => a + r.hours, 0));
+        const delay = r2s(rows.reduce((a, r) => a + r.delay_hours, 0));
+
+        const what = [subsDrill.role, subsDrill.date].filter(Boolean).join(" · ");
+        title.textContent = `Form Submissions — ${what}`;
+        sub.textContent = `${rows.length} line(s) · ${hrs} hrs` +
+            (delay ? ` · ${delay} delay hrs` : "");
+        summary.style.display = "none";
+        backBtn.style.display = "inline-block";
+
+        const woSet = planWoSet();
+        const tbody = document.getElementById("subsRows");
+        tbody.innerHTML = "";
+        rows.forEach(r => {
+            const tr = document.createElement("tr");
+
+            [[r.date], [r.name], [r.role]].forEach(([text]) => {
+                const td = document.createElement("td");
+                td.textContent = text;
+                tr.appendChild(td);
+            });
+
+            const shiftTd = document.createElement("td");
+            const badge = document.createElement("span");
+            badge.className = "shift-badge " + (r.shift === "NS" ? "ns" : "ds");
+            badge.textContent = r.shift || "DS";
+            shiftTd.appendChild(badge);
+            tr.appendChild(shiftTd);
+
+            // WO the schedule doesn't know -> likely a typo, flag it red.
+            const woTd = document.createElement("td");
+            if (r.wo && woSet && !woSet.has(String(r.wo))) {
+                const bad = document.createElement("span");
+                bad.className = "wo-bad";
+                bad.textContent = r.wo;
+                bad.title = "Not in the schedule — possible typo";
+                woTd.appendChild(bad);
+            } else {
+                woTd.textContent = r.wo;
+            }
+            tr.appendChild(woTd);
+
+            [[r.op], [r.description],
+             [r.hours, true], [r.delay_hours || "", true], [r.delay_reason]].forEach(([text, isNum]) => {
+                const td = document.createElement("td");
+                td.textContent = text;
+                if (isNum) td.className = "num";
+                tr.appendChild(td);
+            });
+
+            tbody.appendChild(tr);
+        });
+
+        wrap.style.display = "block";
+    }
+
+    async function loadSubmissions() {
+        const sub = document.getElementById("subsSub");
+        sub.textContent = "Loading…";
+        try {
+            const res = await fetch("/api/planner/submissions");
+            const data = await res.json();
+            if (!res.ok) {
+                throw new Error(data.error || "Could not load the submissions.");
+            }
+            renderSubmissions(data);
+            if (S) applyFilters();  // refresh the Form Pending column in the plan table
+        } catch (err) {
+            sub.textContent = err.message;
+            document.getElementById("subsWrap").style.display = "none";
+        }
+    }
+
+    loadSubmissions();
+
+    // The stored schedule PDF is the default: shown as a chip in place of the
+    // upload box. To update it, the planner removes it and uploads the new one.
+    async function refreshScheduleInfo() {
+        try {
+            const res = await fetch("/api/planner/schedule-info");
+            const data = await res.json();
+            const stored = res.ok && data.filename;
+            document.getElementById("scheduleChipName").textContent = stored ? `📄 ${data.filename}` : "";
+            document.getElementById("scheduleChip").style.display = stored ? "flex" : "none";
+            document.getElementById("scheduleInput").style.display = stored ? "none" : "block";
+        } catch (e) { /* not critical */ }
+    }
+
+    refreshScheduleInfo();
+
+    async function removeSchedule() {
+        if (!confirm("Remove the stored schedule PDF? The Planned vs Actual comparison will be unavailable until a new schedule is uploaded.")) {
+            return;
+        }
+        try {
+            const res = await fetch("/api/planner/schedule", { method: "DELETE" });
+            if (!res.ok) throw new Error("Could not remove the stored schedule.");
+            document.getElementById("scheduleInput").value = "";
+            await refreshScheduleInfo();
+            showMessage("Stored schedule removed — choose the updated PDF and Upload & Analyse to store it.", "");
+        } catch (err) {
+            showMessage(err.message, "error");
+        }
+    }
+
+    /* ================= Interactive report (cross-filtering) ================= */
+
+    const PALETTE = ["#118dff", "#e66c37", "#744ec2", "#e044a7", "#d9b300",
+                     "#12239e", "#6b007b", "#d64550", "#018e8e", "#59a14f"];
+
+    let S = null;  // last summary payload from the server
+    let filters = { date: null, shift: null, wc: null, role: null, wo: null };
+
+    const r2 = x => Math.round(x * 100) / 100;
+
+    function fmtDate(text) {
+        if (!text) return null;
+        if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text.slice(8, 10) + "/" + text.slice(5, 7);
+        const m = /^(\d{2})\.(\d{2})\.\d{4}$/.exec(text);
+        if (m) return m[1] + "/" + m[2];
+        return text;
+    }
+
+    function normKey(s) {
+        return String(s || "").trim().replace(/\s+/g, " ").toLowerCase();
+    }
+
+    function isoToDot(d) {
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || "");
+        return m ? `${m[3]}.${m[2]}.${m[1]}` : (d || "");
+    }
+
+    function dotToIso(d) {
+        const m = /^(\d{2})\.(\d{2})\.(\d{4})$/.exec(d || "");
+        return m ? `${m[3]}-${m[2]}-${m[1]}` : (d || "");
+    }
+
+    // The report shows the workbook AS IT WILL LOOK once the pending form
+    // data is generated into it: workbook lines + form lines mapped the same
+    // way Generate maps them (role_map -> client Position -> Work Centre).
+    // Form lines identical to an existing workbook line are assumed already
+    // generated and skipped, so re-uploading a filled workbook never
+    // double-counts.
+    function combinedLines() {
+        const wb = (S.lines || []).map(l => ({ ...l, source: "wb" }));
+        if (!subsData || !subsData.rows || !subsData.rows.length) return wb;
+
+        const roleMap = S.role_map || {};
+        // The mapping the planner confirmed in the modal wins over role_map.json.
+        const confirmed = {};
+        if (sessionOverrides) {
+            Object.entries(sessionOverrides).forEach(([k, v]) => { confirmed[normKey(k)] = v; });
+        }
+        const wcByPos = {};
+        (S.work_codes || []).forEach(([pos, wc]) => {
+            wcByPos[normKey(pos)] = { name: pos, wc: wc };
+        });
+
+        const key = l => [l.date, normKey(l.role), l.wo, l.op, l.shift, l.hours].join("|");
+        const counter = new Map();
+        wb.forEach(l => { const k = key(l); counter.set(k, (counter.get(k) || 0) + 1); });
+
+        const pending = [];
+        subsData.rows.forEach(r => {
+            const target = confirmed[normKey(r.role)] || roleMap[normKey(r.role)] || r.role;
+            const pos = wcByPos[normKey(target)];
+            const line = {
+                sheet: "(form)",
+                date: isoToDot(r.date),
+                role: pos ? pos.name : target,
+                wc: pos ? pos.wc : "",
+                wo: r.wo,
+                op: r.op,
+                shift: r.shift || "DS",
+                hours: r.hours,
+                person: r.name,
+                source: "form",
+            };
+            const k = key(line);
+            if (counter.get(k) > 0) {
+                counter.set(k, counter.get(k) - 1);  // already generated into the workbook
+                return;
+            }
+            pending.push(line);
+        });
+        return wb.concat(pending);
+    }
+
+    function lineMatches(l, skip) {
+        if (skip !== "date" && filters.date && (l.date || l.sheet) !== filters.date) return false;
+        if (skip !== "shift" && filters.shift && l.shift !== filters.shift) return false;
+        if (skip !== "wc" && filters.wc && l.wc !== filters.wc) return false;
+        if (skip !== "role" && filters.role && l.role !== filters.role) return false;
+        if (skip !== "wo" && filters.wo && l.wo !== filters.wo) return false;
+        return true;
+    }
+
+    function setFilter(dim, value) {
+        filters[dim] = (filters[dim] === value) ? null : value;
+        applyFilters();
+    }
+
+    function clearFilters() {
+        filters = { date: null, shift: null, wc: null, role: null, wo: null };
+        applyFilters();
+    }
+
+    function anyFilter() {
+        return Object.values(filters).some(v => v !== null);
+    }
+
+    function renderSummary(s) {
+        S = s;
+        filters = { date: null, shift: null, wc: null, role: null, wo: null };
+
+        document.getElementById("reportTitle").textContent = s.filename || "Workbook report";
+        document.getElementById("reportSub").textContent = s.plan
+            ? "Schedule: " + s.plan.filename
+            : "No schedule stored yet — upload the schedule PDF once to unlock the Planned vs Actual comparison.";
+
+        renderIssues(s);
+        applyFilters();
+        renderSubsView();  // plan just arrived -> re-check WOs in the submissions table
+        document.getElementById("results").style.display = "block";
+    }
+
+    function applyFilters() {
+        if (!S) return;
+        const lines = combinedLines();
+        const full = lines.filter(l => lineMatches(l, null));
+
+        renderChips();
+        renderEmptyNote(lines);
+        renderStats(full, lines);
+        renderDayChart(lines);
+        renderDayTable(full);
+        renderCatChart("wcChart", "wc", lines);
+        renderCatChart("roleChart", "role", lines);
+        renderPlanTable(lines);
+        renderTopWos(lines);
+        renderShiftLegend();
+    }
+
+    function renderChips() {
+        const bar = document.getElementById("chipBar");
+        bar.innerHTML = "";
+        if (!anyFilter()) {
+            bar.style.display = "none";
+            return;
+        }
+
+        const label = document.createElement("span");
+        label.className = "chip-label";
+        label.textContent = "Filters:";
+        bar.appendChild(label);
+
+        const names = { date: "Day", shift: "Shift", wc: "Work Centre", role: "Role", wo: "WO" };
+        Object.entries(filters).forEach(([dim, value]) => {
+            if (value === null) return;
+            const chip = document.createElement("span");
+            chip.className = "chip";
+            chip.innerHTML = "";
+            chip.appendChild(document.createTextNode(`${names[dim]}: ${dim === "date" ? (fmtDate(value) || value) : value} `));
+            const x = document.createElement("span");
+            x.className = "x";
+            x.textContent = "✕";
+            chip.appendChild(x);
+            chip.onclick = () => setFilter(dim, value);
+            bar.appendChild(chip);
+        });
+
+        const clear = document.createElement("span");
+        clear.className = "chip clear-all";
+        clear.textContent = "Clear all";
+        clear.onclick = clearFilters;
+        bar.appendChild(clear);
+
+        bar.style.display = "flex";
+    }
+
+    function renderEmptyNote(lines) {
+        const note = document.getElementById("emptyWbNote");
+        const wbCount = lines.filter(l => l.source !== "form").length;
+        const pendingHrs = r2(lines.filter(l => l.source === "form")
+            .reduce((a, l) => a + l.hours, 0));
+
+        if (wbCount && !pendingHrs) {
+            note.style.display = "none";
+            return;
+        }
+        if (pendingHrs) {
+            note.textContent = (wbCount ? "" : "This workbook has no data in its Day sheets yet. ") +
+                `The report below already includes ${pendingHrs} hrs of pending form data, shown as if generated — ` +
+                `click "Generate Client Workbook" to actually fill them into the Excel.`;
+        } else {
+            note.textContent = "This workbook has no data in its Day sheets yet, and there are no form " +
+                "submissions either — the report fills up once workers submit the online form.";
+        }
+        note.style.display = "block";
+    }
+
+    function renderStats(full, lines) {
+        const pendingHrs = r2((lines || []).filter(l => l.source === "form")
+            .reduce((a, l) => a + l.hours, 0));
+        let hrs = 0, ds = 0, ns = 0;
+        const dates = new Set();
+        full.forEach(l => {
+            hrs += l.hours;
+            if (l.shift === "DS") ds += l.hours;
+            else if (l.shift === "NS") ns += l.hours;
+            dates.add(l.date || l.sheet);
+        });
+        hrs = r2(hrs); ds = r2(ds); ns = r2(ns);
+
+        document.getElementById("stTotalHours").textContent = hrs;
+        document.getElementById("stDsHours").textContent = ds;
+        document.getElementById("stNsHours").textContent = ns;
+        document.getElementById("stLines").textContent = full.length;
+        document.getElementById("stDays").textContent = dates.size;
+
+        const planStats = document.getElementById("planStats");
+        const progressWrap = document.getElementById("progressWrap");
+
+        if (S.plan) {
+            // WO filter narrows the planned side too; other filters keep the full plan.
+            const plannedByWo = {};
+            S.plan.comparison.forEach(c => { if (c.in_plan) plannedByWo[c.wo] = c.planned; });
+            const planned = filters.wo !== null
+                ? (plannedByWo[filters.wo] || 0)
+                : S.plan.total_planned;
+
+            document.getElementById("stPlanned").textContent = planned;
+            document.getElementById("stActual").textContent = hrs;
+            const pct = planned > 0 ? Math.round(hrs / planned * 100) : null;
+            document.getElementById("stProgress").textContent = pct === null ? "—" : pct + "%";
+            document.getElementById("stPlanWos").textContent = S.plan.work_orders;
+
+            document.getElementById("progressFill").style.width = Math.min(100, pct || 0) + "%";
+            document.getElementById("progressNote").textContent =
+                `${hrs} of ${planned} planned hours recorded` +
+                (pct === null ? "" : ` (${pct}%)`) +
+                (pendingHrs ? ` · includes ${pendingHrs} hrs pending in the form` : "") +
+                (anyFilter() ? " — filtered" : "");
+
+            planStats.style.display = "grid";
+            progressWrap.style.display = "block";
+            document.getElementById("statTotal").style.display = "none";
+        } else {
+            planStats.style.display = "none";
+            progressWrap.style.display = "none";
+            document.getElementById("statTotal").style.display = "block";
+        }
+    }
+
+    function dateKeys(lines) {
+        // Workbook Day-sheet order first, then pending form dates that have
+        // no Day sheet yet, in date order.
+        const out = (S.days || []).map(d => ({ key: d.date || d.sheet, sheet: d.sheet, date: d.date }));
+        const seen = new Set(out.map(d => d.key));
+        [...new Set((lines || []).filter(l => l.source === "form").map(l => l.date || l.sheet))]
+            .filter(k => !seen.has(k))
+            .sort((a, b) => dotToIso(a).localeCompare(dotToIso(b)))
+            .forEach(k => out.push({ key: k, sheet: "(form)", date: k }));
+        return out;
+    }
+
+    function renderDayChart(lines) {
+        const el = document.getElementById("dayChart");
+        el.innerHTML = "";
+        const usable = lines.filter(l => lineMatches(l, "date"));
+
+        const byDate = {};
+        usable.forEach(l => {
+            const k = l.date || l.sheet;
+            if (!byDate[k]) byDate[k] = { ds: 0, ns: 0, total: 0 };
+            byDate[k].total += l.hours;
+            if (l.shift === "DS") byDate[k].ds += l.hours;
+            else if (l.shift === "NS") byDate[k].ns += l.hours;
+        });
+
+        const shown = dateKeys(usable).filter(d => byDate[d.key]);
+        if (!shown.length) {
+            el.textContent = "No data for the current filters.";
+            return;
+        }
+        const max = Math.max(...shown.map(d => byDate[d.key].total), 1);
+
+        shown.forEach(d => {
+            const v = byDate[d.key];
+            const wrap = document.createElement("div");
+            wrap.className = "colwrap";
+            if (filters.date !== null) {
+                wrap.classList.add(filters.date === d.key ? "selected" : "dim");
+            }
+            wrap.onclick = () => setFilter("date", d.key);
+            wrap.title = `${d.key} — DS ${r2(v.ds)}h / NS ${r2(v.ns)}h`;
+
+            const total = document.createElement("div");
+            total.className = "coltotal";
+            total.textContent = r2(v.total);
+
+            const bar = document.createElement("div");
+            bar.className = "colbar";
+            if (v.ns > 0) {
+                const nsSeg = document.createElement("div");
+                nsSeg.className = "seg ns";
+                nsSeg.style.height = (v.ns / max * 100) + "%";
+                bar.appendChild(nsSeg);
+            }
+            if (v.ds > 0) {
+                const dsSeg = document.createElement("div");
+                dsSeg.className = "seg ds";
+                dsSeg.style.height = (v.ds / max * 100) + "%";
+                bar.appendChild(dsSeg);
+            }
+
+            const label = document.createElement("div");
+            label.className = "collabel";
+            label.textContent = fmtDate(d.date) || d.sheet;
+
+            wrap.appendChild(total);
+            wrap.appendChild(bar);
+            wrap.appendChild(label);
+            el.appendChild(wrap);
+        });
+    }
+
+    function renderDayTable(full) {
+        const byDate = {};
+        full.forEach(l => {
+            const k = l.date || l.sheet;
+            if (!byDate[k]) byDate[k] = { lines: 0, hours: 0, ds: 0, ns: 0, people: new Set(), wos: new Set() };
+            const v = byDate[k];
+            v.lines += 1;
+            v.hours += l.hours;
+            if (l.shift === "DS") v.ds += l.hours;
+            else if (l.shift === "NS") v.ns += l.hours;
+            if (l.person) v.people.add(l.person);
+            if (l.wo) v.wos.add(l.wo);
+        });
+
+        const rows = dateKeys(full).filter(d => byDate[d.key]).map(d => {
+            const v = byDate[d.key];
+            return [d.sheet, d.date || "—", v.lines, r2(v.hours), r2(v.ds), r2(v.ns), v.people.size, v.wos.size];
+        });
+
+        fillTable("dayRows", rows, r => [
+            [r[0]], [r[1]], [r[2], true], [r[3], true],
+            [r[4], true], [r[5], true], [r[6], true], [r[7], true],
+        ]);
+    }
+
+    function renderCatChart(containerId, dim, lines) {
+        const el = document.getElementById(containerId);
+        el.innerHTML = "";
+        const usable = lines.filter(l => lineMatches(l, dim));
+
+        const sums = {};
+        usable.forEach(l => {
+            const k = l[dim];
+            if (!k) return;
+            sums[k] = (sums[k] || 0) + l.hours;
+        });
+
+        const entries = Object.entries(sums).map(([k, v]) => [k, r2(v)])
+            .sort((a, b) => b[1] - a[1]);
+
+        if (!entries.length) {
+            el.textContent = "No data for the current filters.";
+            return;
+        }
+
+        const max = Math.max(...entries.map(e => e[1]), 1);
+        entries.forEach(([label, hours], idx) => {
+            const row = document.createElement("div");
+            row.className = "hbar-row";
+            if (filters[dim] !== null) {
+                row.classList.add(filters[dim] === label ? "selected" : "dim");
+            }
+            row.onclick = () => setFilter(dim, label);
+            row.title = `${label}: ${hours}h`;
+
+            const lab = document.createElement("div");
+            lab.className = "hbar-label";
+            lab.textContent = label;
+
+            const track = document.createElement("div");
+            track.className = "hbar-track";
+            const fill = document.createElement("div");
+            fill.className = "hbar-fill";
+            fill.style.width = (hours / max * 100) + "%";
+            fill.style.background = PALETTE[idx % PALETTE.length];
+            track.appendChild(fill);
+
+            const val = document.createElement("div");
+            val.className = "hbar-val";
+            val.textContent = hours;
+
+            row.appendChild(lab);
+            row.appendChild(track);
+            row.appendChild(val);
+            el.appendChild(row);
+        });
+    }
+
+    function renderPlanTable(lines) {
+        const planCard = document.getElementById("planCard");
+        if (!S.plan) {
+            planCard.style.display = "none";
+            return;
+        }
+
+        // Recorded per WO honours every filter except the WO selection itself,
+        // so the table stays complete while other filters slice it. Workbook
+        // hours land in Recorded; pending form hours in Form Pending.
+        const usable = lines.filter(l => lineMatches(l, "wo"));
+        const actualByWo = {};
+        const formByWo = {};
+        usable.forEach(l => {
+            if (!l.wo) return;
+            if (l.source === "form") {
+                formByWo[l.wo] = r2((formByWo[l.wo] || 0) + l.hours);
+            } else {
+                actualByWo[l.wo] = r2((actualByWo[l.wo] || 0) + l.hours);
+            }
+        });
+
+        const rows = [];
+        const seen = new Set();
+        S.plan.comparison.forEach(c => {
+            if (!c.in_plan) return;
+            seen.add(c.wo);
+            rows.push({ wo: c.wo, name: c.name, planned: c.planned,
+                        actual: actualByWo[c.wo] || 0, in_plan: true });
+        });
+        Object.entries(actualByWo).forEach(([wo, hrs]) => {
+            if (!seen.has(wo)) {
+                seen.add(wo);
+                rows.push({ wo, name: "", planned: 0, actual: hrs, in_plan: false });
+            }
+        });
+        Object.keys(formByWo).forEach(wo => {
+            if (!seen.has(wo)) {
+                seen.add(wo);
+                rows.push({ wo, name: "", planned: 0, actual: 0, in_plan: false });
+            }
+        });
+        rows.forEach(r => {
+            r.form = formByWo[r.wo] || 0;
+            // Diff previews the post-generate state: workbook + pending form.
+            r.diff = r2(r.actual + r.form - r.planned);
+        });
+        rows.sort((a, b) => (b.in_plan - a.in_plan) || (b.planned - a.planned) || (b.actual - a.actual));
+
+        const tbody = document.getElementById("planRows");
+        tbody.innerHTML = "";
+        rows.forEach(c => {
+            const tr = document.createElement("tr");
+            tr.className = "row-click";
+            if (filters.wo !== null) {
+                tr.classList.add(filters.wo === c.wo ? "row-selected" : "row-dim");
+            }
+            tr.onclick = () => setFilter("wo", c.wo);
+
+            [[c.wo, false], [c.name || "—", false],
+             [c.planned, true], [c.actual, true]].forEach(([text, isNum]) => {
+                const td = document.createElement("td");
+                td.textContent = text;
+                if (isNum) td.className = "num";
+                tr.appendChild(td);
+            });
+
+            const formTd = document.createElement("td");
+            formTd.className = "num pending";
+            formTd.textContent = c.form ? c.form : "";
+            tr.appendChild(formTd);
+
+            const diffTd = document.createElement("td");
+            diffTd.className = "num " + (c.diff > 0 ? "diff-pos" : "diff-neg");
+            diffTd.textContent = (c.diff > 0 ? "+" : "") + c.diff;
+            tr.appendChild(diffTd);
+
+            const noteTd = document.createElement("td");
+            if (!c.in_plan) {
+                const tag = document.createElement("span");
+                tag.className = "tag";
+                tag.textContent = "not in plan";
+                noteTd.appendChild(tag);
+            }
+            tr.appendChild(noteTd);
+
+            tbody.appendChild(tr);
+        });
+
+        planCard.style.display = "block";
+    }
+
+    function renderTopWos(lines) {
+        // With a schedule the Planned vs Actual table already lists every WO.
+        const card = document.getElementById("topWoCard");
+        if (S.plan) {
+            card.style.display = "none";
+            return;
+        }
+        card.style.display = "block";
+
+        const usable = lines.filter(l => lineMatches(l, "wo"));
+        const sums = {};
+        usable.forEach(l => { if (l.wo) sums[l.wo] = r2((sums[l.wo] || 0) + l.hours); });
+        const entries = Object.entries(sums).sort((a, b) => b[1] - a[1]).slice(0, 15);
+
+        const el = document.getElementById("woChart");
+        el.innerHTML = "";
+        if (!entries.length) {
+            el.textContent = "No data for the current filters.";
+            return;
+        }
+        const max = Math.max(...entries.map(e => e[1]), 1);
+        entries.forEach(([wo, hours], idx) => {
+            const row = document.createElement("div");
+            row.className = "hbar-row";
+            if (filters.wo !== null) {
+                row.classList.add(filters.wo === wo ? "selected" : "dim");
+            }
+            row.onclick = () => setFilter("wo", wo);
+
+            const lab = document.createElement("div");
+            lab.className = "hbar-label";
+            lab.textContent = wo;
+
+            const track = document.createElement("div");
+            track.className = "hbar-track";
+            const fill = document.createElement("div");
+            fill.className = "hbar-fill";
+            fill.style.width = (hours / max * 100) + "%";
+            fill.style.background = PALETTE[idx % PALETTE.length];
+            track.appendChild(fill);
+
+            const val = document.createElement("div");
+            val.className = "hbar-val";
+            val.textContent = hours;
+
+            row.appendChild(lab);
+            row.appendChild(track);
+            row.appendChild(val);
+            el.appendChild(row);
+        });
+    }
+
+    function renderShiftLegend() {
+        document.querySelectorAll("#shiftLegend .leg-item").forEach(item => {
+            item.classList.toggle("active", filters.shift === item.dataset.shift);
+            item.onclick = () => setFilter("shift", item.dataset.shift);
+        });
+    }
+
+    function renderIssues(s) {
+        const box = document.getElementById("issuesBox");
+        const title = document.getElementById("issuesTitle");
+        box.innerHTML = "";
+
+        if (s.issues.length === 0) {
+            title.textContent = "Data Checks";
+            const ok = document.createElement("div");
+            ok.className = "ok-box";
+            ok.textContent = "No problems found. All lines have Role, WO/Op, shift and date.";
+            box.appendChild(ok);
+        } else {
+            title.textContent = `Data Checks — ${s.issues.length} issue(s)` +
+                (s.issues_truncated ? " (showing first 200)" : "");
+            const ul = document.createElement("ul");
+            ul.className = "issue-list";
+            s.issues.forEach(i => {
+                const li = document.createElement("li");
+                li.textContent = `${i.sheet} row ${i.row}: ${i.problem}`;
+                ul.appendChild(li);
+            });
+            box.appendChild(ul);
+        }
+    }
+
+    /* ================= Upload / generate flows ================= */
+
+    async function refreshReport(workbookFile) {
+        const form = new FormData();
+        form.append("file", workbookFile);
+
+        const schedule = document.getElementById("scheduleInput");
+        if (schedule.files.length) {
+            form.append("schedule", schedule.files[0]);
+        }
+
+        const res = await fetch("/api/planner/upload", {method: "POST", body: form});
+        const result = await res.json();
+        if (!res.ok) {
+            throw new Error(result.error || "Report refresh failed.");
+        }
+        renderSummary(result);
+    }
+
+    let mappingPreview = null;
+    let mapMode = "generate";      // "analyse" -> confirm feeds the report; "generate" -> confirm generates
+    let pendingSummary = null;     // report payload waiting for the analyse-time confirmation
+    let sessionOverrides = null;   // {formRole: clientPosition} confirmed by the planner this session
+
+    function closeMapModal() {
+        document.getElementById("mapModal").style.display = "none";
+        document.getElementById("generateBtn").disabled = false;
+        document.getElementById("analyseBtn").disabled = false;
+        if (mapMode === "analyse" && pendingSummary) {
+            // Cancel = keep the stored mapping defaults, still show the report.
+            const s = pendingSummary;
+            pendingSummary = null;
+            renderSummary(s);
+        }
+    }
+
+    function collectMapOverrides() {
+        const overrides = {};
+        document.querySelectorAll("#mapRows select").forEach(sel => {
+            if (sel.value) overrides[sel.dataset.role] = sel.value;
+        });
+        return overrides;
+    }
+
+    function onMapConfirm() {
+        const overrides = collectMapOverrides();
+        sessionOverrides = overrides;
+        document.getElementById("mapModal").style.display = "none";
+
+        if (mapMode === "analyse") {
+            document.getElementById("generateBtn").disabled = false;
+            document.getElementById("analyseBtn").disabled = false;
+            const s = pendingSummary;
+            pendingSummary = null;
+            if (s) renderSummary(s);
+            return;
+        }
+        doGenerate(overrides);
+    }
+
+    async function generateWorkbook() {
+        const input = document.getElementById("fileInput");
+        if (!input.files.length) {
+            showMessage("Choose the workbook file first.", "error");
+            return;
+        }
+
+        const genBtn = document.getElementById("generateBtn");
+        const anBtn = document.getElementById("analyseBtn");
+        genBtn.disabled = true;
+        anBtn.disabled = true;
+
+        // Already confirmed at analyse time -> that mapping drives the Excel too.
+        if (sessionOverrides !== null) {
+            showMessage("Generating with the mapping you confirmed…");
+            doGenerate(sessionOverrides);
+            return;
+        }
+
+        showMessage("Checking role mapping…");
+        try {
+            const form = new FormData();
+            form.append("file", input.files[0]);
+
+            const res = await fetch("/api/planner/mapping-preview", {method: "POST", body: form});
+            const data = await res.json();
+            if (!res.ok) {
+                throw new Error(data.error || "Could not check the role mapping.");
+            }
+
+            mappingPreview = data;
+            hideMessage();
+            mapMode = "generate";
+            openMapModal(data);
+
+        } catch (err) {
+            showMessage(err.message, "error");
+            genBtn.disabled = false;
+            anBtn.disabled = false;
+        }
+    }
+
+    function openMapModal(data) {
+        document.getElementById("mapSub").textContent =
+            `${data.total_rows} line(s) over ${data.dates.length} day(s) (${data.dates.join(", ")}). ` +
+            `This mapping drives the report below and the generated Excel (Column A) — adjust anything that's wrong, then confirm.`;
+        document.getElementById("btnMapConfirm").textContent =
+            mapMode === "analyse" ? "Confirm & Show Report" : "Confirm & Generate";
+
+        const wcByName = {};
+        data.client_positions.forEach(p => { wcByName[p.name] = p.work_centre; });
+
+        const tbody = document.getElementById("mapRows");
+        tbody.innerHTML = "";
+
+        data.roles.forEach((r, roleIdx) => {
+            const tr = document.createElement("tr");
+            if (!r.matched) tr.className = "map-unmatched";
+
+            const namesTd = document.createElement("td");
+            namesTd.className = "map-names";
+            const names = r.names || [];
+            namesTd.textContent = names.slice(0, 3).join(", ") +
+                (names.length > 3 ? ` +${names.length - 3} more` : "");
+            namesTd.title = names.join(", ");
+            tr.appendChild(namesTd);
+
+            const roleTd = document.createElement("td");
+            const dot = document.createElement("span");
+            dot.className = "map-role-dot";
+            dot.style.background = PALETTE[roleIdx % PALETTE.length];
+            roleTd.appendChild(dot);
+            roleTd.appendChild(document.createTextNode(r.role));
+            tr.appendChild(roleTd);
+
+            const linesTd = document.createElement("td");
+            linesTd.className = "num";
+            linesTd.textContent = r.lines;
+            tr.appendChild(linesTd);
+
+            const selTd = document.createElement("td");
+            const sel = document.createElement("select");
+            sel.dataset.role = r.role;
+
+            const keep = document.createElement("option");
+            keep.value = "";
+            keep.textContent = r.matched ? "" : "(keep as typed — no Work Centre)";
+            if (!r.matched) sel.appendChild(keep);
+
+            // Anything confirmed earlier this session wins over role_map.json.
+            const preselect = (sessionOverrides && sessionOverrides[r.role]) || r.client;
+
+            data.client_positions.forEach(p => {
+                const option = document.createElement("option");
+                option.value = p.name;
+                option.textContent = p.name;
+                if (p.name === preselect) option.selected = true;
+                sel.appendChild(option);
+            });
+
+            const wcTd = document.createElement("td");
+            const setWc = wc => {
+                wcTd.innerHTML = "";
+                if (wc) {
+                    const b = document.createElement("span");
+                    b.className = "wc-badge";
+                    b.textContent = wc;
+                    wcTd.appendChild(b);
+                } else {
+                    wcTd.textContent = "—";
+                }
+            };
+            setWc(wcByName[preselect] || r.work_centre);
+            if (preselect && preselect !== r.client) tr.className = "";
+            sel.addEventListener("change", () => {
+                setWc(wcByName[sel.value]);
+                tr.className = sel.value ? "" : "map-unmatched";
+            });
+
+            selTd.appendChild(sel);
+            tr.appendChild(selTd);
+            tr.appendChild(wcTd);
+            tbody.appendChild(tr);
+        });
+
+        document.getElementById("mapModal").style.display = "flex";
+    }
+
+    async function doGenerate(overrides) {
+        const input = document.getElementById("fileInput");
+        const genBtn = document.getElementById("generateBtn");
+        const anBtn = document.getElementById("analyseBtn");
+        showMessage("Generating workbook from form data…");
+
+        try {
+            const form = new FormData();
+            form.append("file", input.files[0]);
+            form.append("role_overrides", JSON.stringify(overrides));
+
+            const res = await fetch("/api/planner/generate", {method: "POST", body: form});
+
+            if (!res.ok) {
+                const result = await res.json();
+                throw new Error(result.error || "Generate failed.");
+            }
+
+            const rows = res.headers.get("X-Filled-Rows");
+            const days = res.headers.get("X-Filled-Days");
+            const unmapped = res.headers.get("X-Unmapped-Roles");
+            const filename = input.files[0].name;
+
+            const blob = await res.blob();
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+
+            showMessage("Refreshing report with the filled data…");
+            await refreshReport(new File([blob], filename));
+
+            let msg = `Done — ${rows} line(s) filled across ${days} day sheet(s). ` +
+                `The file was saved to your Downloads folder as "${filename}". Report refreshed below.`;
+            if (unmapped) {
+                msg += ` ⚠ Roles not in Work Codes (fix Column A manually): ${unmapped}`;
+            }
+            showMessage(msg, unmapped ? "" : "success");
+
+        } catch (err) {
+            showMessage(err.message, "error");
+        } finally {
+            genBtn.disabled = false;
+            anBtn.disabled = false;
+        }
+    }
+
+    async function analyse() {
+        const input = document.getElementById("fileInput");
+        if (!input.files.length) {
+            showMessage("Choose the workbook file first.", "error");
+            return;
+        }
+
+        const btn = document.getElementById("analyseBtn");
+        btn.disabled = true;
+        hideMessage();
+        showMessage("Analysing…");
+
+        try {
+            const form = new FormData();
+            form.append("file", input.files[0]);
+
+            const schedule = document.getElementById("scheduleInput");
+            if (schedule.files.length) {
+                form.append("schedule", schedule.files[0]);
+            }
+
+            const res = await fetch("/api/planner/upload", {method: "POST", body: form});
+            const result = await res.json();
+
+            if (!res.ok) {
+                throw new Error(result.error || "Upload failed.");
+            }
+
+            // A freshly uploaded schedule is now stored — show it as the default.
+            if (schedule.files.length) {
+                schedule.value = "";
+                refreshScheduleInfo();
+            }
+
+            // The role mapping defines both the report preview and the Excel
+            // generation, so it is confirmed right here at analyse time.
+            if (sessionOverrides === null) {
+                try {
+                    const mform = new FormData();
+                    mform.append("file", input.files[0]);
+                    const mres = await fetch("/api/planner/mapping-preview", {method: "POST", body: mform});
+                    const mdata = await mres.json();
+                    if (mres.ok && mdata.roles && mdata.roles.length) {
+                        mappingPreview = mdata;
+                        pendingSummary = result;
+                        mapMode = "analyse";
+                        hideMessage();
+                        openMapModal(mdata);
+                        return;  // report renders after Confirm / Cancel
+                    }
+                } catch (e) {
+                    // no form data or preview failed -> just show the report
+                }
+            }
+
+            hideMessage();
+            renderSummary(result);
+
+        } catch (err) {
+            document.getElementById("results").style.display = "none";
+            showMessage(err.message, "error");
+        } finally {
+            btn.disabled = false;
+        }
+    }
+</script>
+
+</body>
+</html>

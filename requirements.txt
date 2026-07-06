@@ -1,0 +1,9 @@
+flask
+python-dotenv
+requests
+azure-data-tables
+azure-storage-blob
+openpyxl
+pdfplumber
+tzdata
+gunicorn

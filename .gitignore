@@ -1,0 +1,16 @@
+# Secrets — never commit
+.env
+
+# Local runtime data
+local_submissions.jsonl
+stored_schedule.pdf
+stored_schedule.pdf.name
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# IDE / local
+.idea/
+.claude/

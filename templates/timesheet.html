@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Site Confirmation Timesheet</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            margin: 0;
+            padding: 40px;
+        }
+
+        .card {
+            max-width: 960px;
+            margin: 0 auto;
+            background: white;
+            padding: 32px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+        }
+
+        h1 {
+            margin-top: 0;
+            margin-bottom: 24px;
+            font-size: 28px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 6px;
+            font-size: 15px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        input.invalid, textarea.invalid {
+            border: 2px solid #d93025;
+            background: #fdecea;
+        }
+
+        /* Delay reason grows with its content instead of scrolling sideways. */
+        textarea.f-reason {
+            font-family: inherit;
+            line-height: 1.4;
+            resize: none;
+            overflow: hidden;
+            min-height: 43px;
+            display: block;
+        }
+
+        .header-grid {
+            display: grid;
+            grid-template-columns: 170px 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        /* Grid items default to min-width:auto and can overflow the card. */
+        .header-grid > div {
+            min-width: 0;
+        }
+
+        /* Date inputs have an intrinsic min-width on mobile Safari/Chrome
+           that ignores width:100% and pushes past the viewport. */
+        input[type="date"] {
+            -webkit-appearance: none;
+            appearance: none;
+            display: block;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            min-height: 47px;
+            background: white;
+        }
+
+        .row-shift {
+            display: flex;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .rs-btn {
+            flex: 1;
+            border: none;
+            background: white;
+            color: #777;
+            font-size: 14px;
+            font-weight: bold;
+            padding: 11px 0;
+            cursor: pointer;
+        }
+
+        .rs-btn.active-ds {
+            background: #f4b400;
+            color: #4a3200;
+        }
+
+        .rs-btn.active-ns {
+            background: #3949ab;
+            color: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead th {
+            font-size: 13px;
+            text-transform: uppercase;
+            text-align: left;
+            padding: 8px 6px;
+            border-bottom: 2px solid #333;
+        }
+
+        tbody td {
+            padding: 6px 4px;
+            vertical-align: top;
+        }
+
+        tbody input {
+            padding: 10px;
+            font-size: 15px;
+        }
+
+        .col-op       { width: 8%; }
+        .col-wo       { width: 13%; }
+        .col-desc     { width: 21%; }
+        .col-shift    { width: 11%; }
+        .col-hours    { width: 11%; }
+        .col-delay    { width: 11%; }
+        .col-reason   { width: 21%; }
+        .col-remove   { width: 4%; }
+
+        .hm {
+            display: flex;
+            gap: 4px;
+        }
+
+        .hm input {
+            min-width: 0;
+            padding: 10px 6px;
+            text-align: center;
+        }
+
+        .remove-btn {
+            border: none;
+            background: none;
+            color: #d93025;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 8px 6px;
+            line-height: 1;
+        }
+
+        .add-row {
+            margin-top: 12px;
+            background: none;
+            border: 2px dashed #999;
+            color: #555;
+            width: 100%;
+            padding: 12px;
+            font-size: 15px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .totals {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            margin-top: 20px;
+            padding: 14px 16px;
+            background: #f0f3f6;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            flex-wrap: wrap;
+        }
+
+        .totals span.value {
+            color: #0b5cad;
+        }
+
+        .submit-btn {
+            width: 100%;
+            margin-top: 24px;
+            border: none;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 16px;
+            border-radius: 10px;
+            cursor: pointer;
+            background: #0f9d58;
+        }
+
+        .submit-btn:disabled {
+            background: #9e9e9e;
+            cursor: not-allowed;
+        }
+
+        .hint {
+            margin-top: 18px;
+            background: #fff4cc;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 100;
+        }
+
+        .modal-box {
+            background: white;
+            border-radius: 14px;
+            padding: 24px;
+            width: 100%;
+            max-width: 460px;
+            box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+        }
+
+        .modal-box h2 {
+            margin: 0 0 6px 0;
+            font-size: 20px;
+        }
+
+        .modal-sub {
+            margin: 0 0 14px 0;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .shift-summary {
+            list-style: none;
+            margin: 0 0 18px 0;
+            padding: 0;
+            max-height: 40vh;
+            overflow-y: auto;
+        }
+
+        .shift-summary li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 4px;
+            border-bottom: 1px solid #eee;
+            font-size: 15px;
+        }
+
+        .shift-badge {
+            font-weight: bold;
+            font-size: 14px;
+            padding: 5px 12px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+
+        .shift-badge.ds {
+            background: #f4b400;
+            color: #4a3200;
+        }
+
+        .shift-badge.ns {
+            background: #3949ab;
+            color: white;
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .modal-buttons button {
+            flex: 1;
+            border: none;
+            font-size: 16px;
+            font-weight: bold;
+            padding: 14px;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .btn-back {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-confirm {
+            background: #0f9d58;
+            color: white;
+        }
+
+        .error {
+            background: #fdecea;
+            color: #b00020;
+        }
+
+        .success {
+            background: #e6f4ea;
+            color: #137333;
+        }
+
+        /* Mobile: table rows become stacked cards */
+        @media (max-width: 700px) {
+            body {
+                padding: 12px;
+            }
+
+            .card {
+                padding: 20px;
+                border-radius: 14px;
+            }
+
+            h1 {
+                font-size: 24px;
+                text-align: center;
+            }
+
+            .header-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            thead {
+                display: none;
+            }
+
+            table, tbody, tr, td {
+                display: block;
+                width: 100%;
+            }
+
+            tbody tr {
+                border: 1px solid #ddd;
+                border-radius: 10px;
+                padding: 12px;
+                margin-bottom: 14px;
+                position: relative;
+            }
+
+            tbody td {
+                padding: 6px 0;
+            }
+
+            tbody td::before {
+                content: attr(data-label);
+                display: block;
+                font-size: 12px;
+                font-weight: bold;
+                text-transform: uppercase;
+                color: #666;
+                margin-bottom: 4px;
+            }
+
+            td.cell-remove::before {
+                content: none;
+            }
+
+            td.cell-remove {
+                position: absolute;
+                top: 4px;
+                right: 6px;
+                width: auto;
+                padding: 0;
+            }
+
+            .totals {
+                flex-direction: column;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="card">
+    <h1>Site Confirmation Timesheet</h1>
+
+    <div class="header-grid">
+        <div>
+            <label for="dateInput">Date *</label>
+            <input id="dateInput" type="date">
+        </div>
+        <div>
+            <label for="nameInput">Name *</label>
+            <input id="nameInput" list="workerList" placeholder="Type your name" autocomplete="off">
+            <datalist id="workerList"></datalist>
+        </div>
+        <div>
+            <label for="roleInput">Role *</label>
+            <input id="roleInput" placeholder="Auto-filled from roster">
+        </div>
+    </div>
+
+    <table>
+        <thead>
+        <tr>
+            <th class="col-wo">Work Order</th>
+            <th class="col-op">OP</th>
+            <th class="col-desc">Description</th>
+            <th class="col-shift">Shift</th>
+            <th class="col-hours">Actual Hours</th>
+            <th class="col-delay">Delay Hrs</th>
+            <th class="col-reason">Delays Reason</th>
+            <th class="col-remove"></th>
+        </tr>
+        </thead>
+        <tbody id="rowsBody"></tbody>
+    </table>
+
+    <button type="button" class="add-row" onclick="addRow()">+ Add Row</button>
+
+    <div class="totals">
+        <div>WORKING HOURS TOTAL: <span class="value" id="workTotal">0</span></div>
+        <div>DELAY HOURS TOTAL: <span class="value" id="delayTotal">0</span></div>
+    </div>
+
+    <button type="button" class="submit-btn" id="submitBtn" onclick="submitForm()">Submit Timesheet</button>
+
+    <div id="messageBox" class="hint" style="display:none;"></div>
+</div>
+
+<div id="shiftModal" class="modal-overlay" style="display:none;">
+    <div class="modal-box">
+        <h2>Check before submitting</h2>
+        <p class="modal-sub">Please confirm the Work Order, OP and DS / NS are correct for every line.</p>
+        <ul id="shiftSummary" class="shift-summary"></ul>
+        <div class="modal-buttons">
+            <button type="button" class="btn-back" onclick="closeShiftModal()">Go Back</button>
+            <button type="button" class="btn-confirm" onclick="confirmAndSubmit()">Confirm &amp; Submit</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Phones get one starter row (less scrolling); desktop gets three.
+    const INITIAL_ROWS = window.matchMedia("(max-width: 700px)").matches ? 1 : 3;
+
+    let workers = [];
+    let selectedWorker = null;
+
+    function setRowShift(btn, value) {
+        const tr = btn.closest("tr");
+        tr.dataset.shift = value;
+        const [ds, ns] = tr.querySelectorAll(".rs-btn");
+        ds.className = "rs-btn" + (value === "DS" ? " active-ds" : "");
+        ns.className = "rs-btn" + (value === "NS" ? " active-ns" : "");
+    }
+
+    async function loadWorkers() {
+        try {
+            const res = await fetch("/api/workers");
+            if (!res.ok) throw new Error();
+            workers = await res.json();
+
+            const list = document.getElementById("workerList");
+            list.innerHTML = "";
+            workers.forEach(w => {
+                const option = document.createElement("option");
+                option.value = w.name;
+                list.appendChild(option);
+            });
+        } catch {
+            showMessage("Could not load the worker list. Refresh the page or type your name manually.", "error");
+        }
+    }
+
+    document.getElementById("nameInput").addEventListener("input", function () {
+        const value = this.value.trim().toLowerCase();
+
+        selectedWorker = workers.find(w =>
+            w.name.toLowerCase() === value || w.id === value
+        ) || null;
+
+        if (selectedWorker) {
+            document.getElementById("roleInput").value = selectedWorker.role || "";
+        }
+    });
+
+    function todayLocalISO() {
+        const now = new Date();
+        const offset = now.getTimezoneOffset() * 60000;
+        return new Date(now - offset).toISOString().slice(0, 10);
+    }
+
+    function addRow() {
+        const tr = document.createElement("tr");
+        tr.dataset.shift = "DS";
+        tr.innerHTML = `
+            <td data-label="Work Order"><input class="f-wo" inputmode="numeric" placeholder="120927184"></td>
+            <td data-label="OP"><input class="f-op" inputmode="numeric" placeholder="40"></td>
+            <td data-label="Description"><input class="f-desc"></td>
+            <td data-label="Shift">
+                <div class="row-shift">
+                    <button type="button" class="rs-btn active-ds" onclick="setRowShift(this, 'DS')">DS</button>
+                    <button type="button" class="rs-btn" onclick="setRowShift(this, 'NS')">NS</button>
+                </div>
+            </td>
+            <td data-label="Actual Hours (hr + min)">
+                <div class="hm">
+                    <input class="f-hours-h" inputmode="numeric" placeholder="hr">
+                    <input class="f-hours-m" inputmode="numeric" placeholder="min">
+                </div>
+            </td>
+            <td data-label="Delay (hr + min)">
+                <div class="hm">
+                    <input class="f-delay-h" inputmode="numeric" placeholder="hr">
+                    <input class="f-delay-m" inputmode="numeric" placeholder="min">
+                </div>
+            </td>
+            <td data-label="Delays Reason"><textarea class="f-reason" rows="1"></textarea></td>
+            <td class="cell-remove"><button type="button" class="remove-btn" title="Remove row" onclick="removeRow(this)">&times;</button></td>
+        `;
+        tr.querySelectorAll("input, textarea").forEach(i => i.addEventListener("input", recalcTotals));
+        const reason = tr.querySelector("textarea.f-reason");
+        reason.addEventListener("input", () => autoGrow(reason));
+        document.getElementById("rowsBody").appendChild(tr);
+    }
+
+    // Fit a textarea's height to its content (one line when empty).
+    function autoGrow(el) {
+        el.style.height = "auto";
+        el.style.height = el.scrollHeight + "px";
+    }
+
+    function removeRow(btn) {
+        btn.closest("tr").remove();
+        if (document.getElementById("rowsBody").children.length === 0) {
+            addRow();
+        }
+        recalcTotals();
+    }
+
+    // Read an hr+min input pair. Returns {hours, h, m, text, invalid}.
+    function readHm(tr, prefix) {
+        const hRaw = tr.querySelector(".f-" + prefix + "-h").value.trim();
+        const mRaw = tr.querySelector(".f-" + prefix + "-m").value.trim();
+
+        const h = hRaw === "" ? 0 : parseInt(hRaw, 10);
+        const m = mRaw === "" ? 0 : parseInt(mRaw, 10);
+
+        const invalid = isNaN(h) || isNaN(m) || h < 0 || m < 0 || m > 59;
+        const empty = hRaw === "" && mRaw === "";
+
+        return {
+            hours: invalid || empty ? 0 : h + m / 60,
+            empty: empty,
+            invalid: invalid,
+            // "H:MM" for the server, "" when untouched
+            text: empty || invalid ? "" : `${h}:${String(m).padStart(2, "0")}`,
+            label: empty ? "" : (((h ? `${h}h` : "") + (m ? ` ${m}m` : "")).trim() || "0h"),
+        };
+    }
+
+    function formatTotal(hours) {
+        const rounded = Math.round(hours * 100) / 100;
+        const h = Math.floor(rounded);
+        const mins = Math.round((rounded - h) * 60);
+        return mins > 0 ? `${rounded} (${h}:${String(mins).padStart(2, "0")})` : `${rounded}`;
+    }
+
+    function recalcTotals() {
+        let work = 0, delay = 0;
+        document.querySelectorAll("#rowsBody tr").forEach(tr => {
+            work += readHm(tr, "hours").hours;
+            delay += readHm(tr, "delay").hours;
+        });
+        document.getElementById("workTotal").textContent = formatTotal(work);
+        document.getElementById("delayTotal").textContent = formatTotal(delay);
+    }
+
+    function collectRows() {
+        return Array.from(document.querySelectorAll("#rowsBody tr")).map(tr => ({
+            op: tr.querySelector(".f-op").value,
+            work_order: tr.querySelector(".f-wo").value,
+            description: tr.querySelector(".f-desc").value,
+            shift: tr.dataset.shift,
+            hours: readHm(tr, "hours").text,
+            delay_hours: readHm(tr, "delay").text,
+            delay_reason: tr.querySelector(".f-reason").value,
+        }));
+    }
+
+    function showMessage(message, type) {
+        const box = document.getElementById("messageBox");
+        box.style.display = "block";
+        box.textContent = message;
+        box.className = "hint" + (type ? " " + type : "");
+        box.scrollIntoView({behavior: "smooth", block: "nearest"});
+    }
+
+    function rowHasContent(tr) {
+        return Array.from(tr.querySelectorAll("input, textarea")).some(i => i.value.trim() !== "");
+    }
+
+    function markInvalid(el) {
+        if (el) el.classList.add("invalid");
+    }
+
+    function clearInvalids() {
+        document.querySelectorAll("input.invalid, textarea.invalid").forEach(e => e.classList.remove("invalid"));
+    }
+
+    // Typing in a field clears its red highlight straight away.
+    document.addEventListener("input", e => {
+        if (e.target.matches && e.target.matches("input, textarea")) {
+            e.target.classList.remove("invalid");
+        }
+    });
+
+    function validateForm(filledRows) {
+        clearInvalids();
+        const problems = [];
+
+        [["dateInput", "Date"], ["nameInput", "Name"], ["roleInput", "Role"]].forEach(([id, label]) => {
+            const el = document.getElementById(id);
+            if (!el.value.trim()) {
+                markInvalid(el);
+                problems.push(label);
+            }
+        });
+
+        filledRows.forEach((tr, i) => {
+            [["f-wo", "Work Order"], ["f-op", "OP"], ["f-desc", "Description"]].forEach(([cls, label]) => {
+                const el = tr.querySelector("." + cls);
+                if (!el.value.trim()) {
+                    markInvalid(el);
+                    problems.push(`Line ${i + 1} ${label}`);
+                }
+            });
+
+            const hm = readHm(tr, "hours");
+            const dm = readHm(tr, "delay");
+
+            if (hm.invalid) {
+                markInvalid(tr.querySelector(".f-hours-m"));
+                problems.push(`Line ${i + 1} minutes (0-59)`);
+            }
+            if (dm.invalid) {
+                markInvalid(tr.querySelector(".f-delay-m"));
+                problems.push(`Line ${i + 1} delay minutes (0-59)`);
+            }
+            if (!hm.invalid && !dm.invalid && hm.hours <= 0 && dm.hours <= 0) {
+                markInvalid(tr.querySelector(".f-hours-h"));
+                markInvalid(tr.querySelector(".f-hours-m"));
+                problems.push(`Line ${i + 1} Actual Hours`);
+            }
+            if (!dm.invalid && dm.hours > 0 && !tr.querySelector(".f-reason").value.trim()) {
+                markInvalid(tr.querySelector(".f-reason"));
+                problems.push(`Line ${i + 1} Delays Reason`);
+            }
+        });
+
+        return problems;
+    }
+
+    function submitForm() {
+        const filledRows = Array.from(document.querySelectorAll("#rowsBody tr")).filter(rowHasContent);
+
+        if (filledRows.length === 0) {
+            showMessage("Add at least one row.", "error");
+            return;
+        }
+
+        const problems = validateForm(filledRows);
+        if (problems.length > 0) {
+            const list = problems.slice(0, 4).join(", ") + (problems.length > 4 ? ", …" : "");
+            showMessage(`Please fill in the highlighted fields — missing: ${list}`, "error");
+            const firstBad = document.querySelector("input.invalid, textarea.invalid");
+            if (firstBad) firstBad.scrollIntoView({behavior: "smooth", block: "center"});
+            return;
+        }
+
+        const summary = document.getElementById("shiftSummary");
+        summary.innerHTML = "";
+
+        filledRows.forEach((tr, i) => {
+            const shift = tr.dataset.shift;
+            const wo = tr.querySelector(".f-wo").value.trim();
+            const op = tr.querySelector(".f-op").value.trim();
+            const hours = readHm(tr, "hours").label;
+
+            const li = document.createElement("li");
+
+            const label = document.createElement("span");
+            label.textContent = `Line ${i + 1}: ` +
+                (wo ? `WO ${wo}` : "WO —") +
+                (op ? ` / OP ${op}` : " / OP —") +
+                (hours ? ` — ${hours}` : "");
+
+            const badge = document.createElement("span");
+            badge.className = "shift-badge " + shift.toLowerCase();
+            badge.textContent = shift === "DS" ? "DS — Day Shift" : "NS — Night Shift";
+
+            li.appendChild(label);
+            li.appendChild(badge);
+            summary.appendChild(li);
+        });
+
+        document.getElementById("shiftModal").style.display = "flex";
+    }
+
+    function closeShiftModal() {
+        document.getElementById("shiftModal").style.display = "none";
+    }
+
+    async function confirmAndSubmit() {
+        closeShiftModal();
+
+        const btn = document.getElementById("submitBtn");
+        btn.disabled = true;
+
+        try {
+            const payload = {
+                date: document.getElementById("dateInput").value,
+                name: document.getElementById("nameInput").value,
+                role: document.getElementById("roleInput").value,
+                opms_id: selectedWorker ? selectedWorker.id : "",
+                rows: collectRows(),
+            };
+
+            const res = await fetch("/api/submit", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(payload),
+            });
+
+            const result = await res.json();
+
+            if (!res.ok) {
+                throw new Error(result.error || "Submit failed.");
+            }
+
+            showMessage(result.message, "success");
+            document.getElementById("rowsBody").innerHTML = "";
+            for (let i = 0; i < INITIAL_ROWS; i++) addRow();
+            recalcTotals();
+
+        } catch (err) {
+            showMessage(err.message, "error");
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    document.getElementById("dateInput").value = todayLocalISO();
+    for (let i = 0; i < INITIAL_ROWS; i++) addRow();
+    loadWorkers();
+</script>
+
+</body>
+</html>
