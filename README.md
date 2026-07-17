@@ -12,6 +12,10 @@ A Flask web app that replaces the paper site confirmation timesheet on mining sh
 
 ![Dashboard and worker form](docs/screenshots/demo-dashboard-and-form.png)
 
+### Submissions matrix, delay register, drill-through & role mapping
+
+![Planner overview](docs/screenshots/demo-planner-overview.png)
+
 ---
 
 ## Pipeline
