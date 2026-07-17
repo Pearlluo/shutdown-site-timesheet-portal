@@ -8,11 +8,7 @@ A Flask web app that replaces the paper site confirmation timesheet on mining sh
 
 > All data shown is anonymised demonstration data — workers, roles, work orders and hours are synthetic.
 
-### Planner portal — submissions matrix, delay register, drill-through & role mapping
-
-![Planner overview](docs/screenshots/demo-planner-overview.png)
-
-### Dashboard, data quality gates & worker form
+### Planner dashboard, data quality gates & worker form
 
 ![Dashboard and worker form](docs/screenshots/demo-dashboard-and-form.png)
 
